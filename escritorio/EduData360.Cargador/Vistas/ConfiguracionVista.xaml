@@ -1,0 +1,102 @@
+<UserControl x:Class="EduData360.Cargador.Vistas.ConfiguracionVista"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="48,40,48,40" MaxWidth="1000" HorizontalAlignment="Stretch">
+
+            <TextBlock Style="{StaticResource Titulo}" Text="Configuración"/>
+            <TextBlock Style="{StaticResource Subtitulo}" Margin="0,6,0,24"
+                       Text="Conexión con Supabase y carpetas que usa el cargador."/>
+
+            <!-- Conexión -->
+            <Border Style="{StaticResource Tarjeta}">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,16">
+                        <TextBlock Style="{StaticResource TituloTarjeta}" Text="Conexión con Supabase" VerticalAlignment="Center"/>
+                        <Border x:Name="PastillaConexion" Style="{StaticResource Pastilla}" HorizontalAlignment="Right"
+                                Background="{StaticResource Fondo}">
+                            <TextBlock x:Name="TextoConexion" FontSize="13" FontWeight="SemiBold" Text="Sin probar"
+                                       Foreground="{StaticResource Tenue}"/>
+                        </Border>
+                    </DockPanel>
+                    <UniformGrid Columns="3">
+                        <StackPanel Margin="0,0,16,0">
+                            <TextBlock Style="{StaticResource Nota}" Text="Servidor"/>
+                            <TextBlock x:Name="TextoServidor" FontSize="14" Text="—" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,16,0">
+                            <TextBlock Style="{StaticResource Nota}" Text="Usuario"/>
+                            <TextBlock x:Name="TextoUsuarioBd" FontSize="14" Text="—" Margin="0,4,0,0"/>
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Nota}" Text="Contraseña"/>
+                            <TextBlock FontSize="14" Text="Guardada en el archivo .env (no se muestra)" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </UniformGrid>
+                    <TextBlock x:Name="TextoDetalleConexion" Style="{StaticResource Nota}" Margin="0,14,0,0"/>
+                    <WrapPanel Margin="0,16,0,0">
+                        <Button x:Name="BotonProbar" Style="{StaticResource BotonPrimario}" Content="Probar conexión"
+                                Margin="0,0,12,0" Click="Probar_Click"/>
+                        <Button Style="{StaticResource BotonSecundario}" Content="Abrir archivo .env" Click="AbrirEnv_Click"/>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Carpetas -->
+            <Border Style="{StaticResource Tarjeta}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource TituloTarjeta}" Text="Carpetas" Margin="0,0,0,16"/>
+
+                    <TextBlock Style="{StaticResource Etiqueta}" Text="Historial (respaldo de todos los meses)"/>
+                    <Grid Margin="0,0,0,16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="CampoHistorial" Style="{StaticResource Campo}" IsReadOnly="True" Background="#F9FAFC"/>
+                        <Button Grid.Column="1" Style="{StaticResource BotonSecundario}" Content="Abrir" Margin="12,0,0,0"
+                                Tag="historial" Click="AbrirCarpeta_Click"/>
+                    </Grid>
+
+                    <TextBlock Style="{StaticResource Etiqueta}" Text="Papelera"/>
+                    <Grid Margin="0,0,0,16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="CampoPapelera" Style="{StaticResource Campo}" IsReadOnly="True" Background="#F9FAFC"/>
+                        <Button Grid.Column="1" Style="{StaticResource BotonSecundario}" Content="Abrir" Margin="12,0,0,0"
+                                Tag="papelera" Click="AbrirCarpeta_Click"/>
+                    </Grid>
+
+                    <TextBlock Style="{StaticResource Etiqueta}" Text="Distribución de aulas (papelitos)"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="CampoPapelitos" Style="{StaticResource Campo}" IsReadOnly="True" Background="#F9FAFC"/>
+                        <Button Grid.Column="1" Style="{StaticResource BotonSecundario}" Content="Abrir" Margin="12,0,0,0"
+                                Tag="papelitos" Click="AbrirCarpeta_Click"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Modo sin internet -->
+            <Border Style="{StaticResource Tarjeta}">
+                <DockPanel>
+                    <CheckBox x:Name="CasillaSinInternet" DockPanel.Dock="Right" VerticalAlignment="Center"
+                              VerticalContentAlignment="Center" FontSize="14" Content="Activar" Cursor="Hand"
+                              Checked="SinInternet_Cambio" Unchecked="SinInternet_Cambio"/>
+                    <StackPanel Margin="0,0,16,0">
+                        <TextBlock Style="{StaticResource TituloTarjeta}" Text="Modo sin internet"/>
+                        <TextBlock Style="{StaticResource Nota}" Margin="0,4,0,0"
+                                   Text="Guarda solo en el historial local. Cuando vuelva la conexión, usa «Reconstruir Supabase» en Gestionar meses."/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <TextBlock x:Name="TextoVersion" Style="{StaticResource Nota}"/>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

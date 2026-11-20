@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --naranja: #f57c1f; --naranja-osc: #d9650c; --marino: #14213d; --texto: #4b5563;
+    --gris: #eceef2; --rojo: #c62828; --verde: #1b873f;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: transparent; }
+  body { font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--marino);
+         display: flex; flex-direction: column; align-items: center; padding: 0 4px 6px; }
+  .logos { display: flex; align-items: center; gap: 16px; height: 64px; }
+  .logos img { height: 58px; width: auto; }
+  .logos .sep { width: 1px; height: 48px; background: #cfd3da; }
+  .logos .texto { font-weight: 700; font-size: 18px; }
+  h1 { font-size: 22px; font-weight: 700; margin: 12px 0 4px; text-align: center; }
+  .sub { color: var(--texto); font-size: 14.5px; line-height: 1.4; text-align: center; margin: 0 0 18px; max-width: 290px; }
+  .marco { position: relative; width: 236px; height: 236px; }
+  .marco video { position: absolute; inset: 14px; width: 208px; height: 208px; border-radius: 50%;
+                 object-fit: cover; transform: scaleX(-1); background: #dfe2e7; opacity: 0; transition: opacity .3s; }
+  .marco video.activo { opacity: 1; }
+  .silueta { position: absolute; inset: 14px; border-radius: 50%; background: #e4e6ea; display: grid; place-items: center; }
+  .marco svg { position: absolute; inset: 0; }
+  .anillo { transform: rotate(-90deg); transform-origin: 50% 50%; }
+  .anillo .avance { transition: stroke-dashoffset .12s linear, stroke .2s; }
+  .girando { animation: girar 1s linear infinite; }
+  @keyframes girar { to { transform: rotate(270deg); } }
+  .esquinas path { stroke: var(--marino); stroke-width: 4; fill: none; stroke-linecap: round; opacity: .8; }
+  .estado { display: flex; align-items: center; gap: 8px; margin: 16px 0 4px; font-size: 14px; font-weight: 500;
+            min-height: 22px; text-align: center; }
+  .estado.error { color: var(--rojo); }
+  .estado.ok { color: var(--verde); }
+  .detalle { font-size: 12.5px; color: var(--texto); min-height: 18px; margin-bottom: 12px; text-align: center; }
+  .botones { display: flex; gap: 10px; }
+  button { font-family: inherit; font-size: 14.5px; font-weight: 500; border-radius: 999px; padding: 10px 22px;
+           cursor: pointer; display: inline-flex; align-items: center; gap: 8px; border: 1px solid #d5d8de;
+           background: #eef0f3; color: var(--marino); }
+  button:hover { background: #e3e6ea; }
+  button.primario { background: var(--naranja); color: #fff; border-color: var(--naranja); }
+  button.primario:hover { background: var(--naranja-osc); }
+  .oculto { display: none !important; }
+</style>
+</head>
+<body>
+  <div class="logos" id="logos"></div>
+  <h1>Reconocimiento Facial</h1>
+  <p class="sub">Mira a la cámara para iniciar sesión de forma segura.</p>
+
+  <div class="marco">
+    <div class="silueta" id="silueta">
+      <svg width="96" height="96" viewBox="0 0 24 24" fill="#9aa1ab" style="position:static">
+        <path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4.2 0-8 2.1-8 5v1.5c0 .3.2.5.5.5h15c.3 0 .5-.2.5-.5V19c0-2.9-3.8-5-8-5Z"/>
+      </svg>
+    </div>
+    <video id="video" playsinline muted></video>
+    <svg width="236" height="236" viewBox="0 0 236 236">
+      <g class="anillo" id="anillo">
+        <circle cx="118" cy="118" r="112" stroke="var(--gris)" stroke-width="7" fill="none"/>
+        <circle class="avance" id="avance" cx="118" cy="118" r="112" stroke="var(--naranja)" stroke-width="7"
+                fill="none" stroke-linecap="round"/>
+      </g>
+      <g class="esquinas">
+        <path d="M70 92 V78 Q70 70 78 70 H92"/>
+        <path d="M144 70 H158 Q166 70 166 78 V92"/>
+        <path d="M166 144 V158 Q166 166 158 166 H144"/>
+        <path d="M92 166 H78 Q70 166 70 158 V144"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="estado" id="estado">
+    <svg id="icono" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M15 8v8H5V8h10m1-2H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4V7a1 1 0 0 0-1-1Z"/>
+    </svg>
+    <span id="texto">Activando cámara…</span>
+  </div>
+  <div class="detalle" id="detalle"></div>
+
+  <div class="botones">
+    <button class="primario oculto" id="reintentar">Reintentar</button>
+    <button id="cancelar">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/>
+      </svg>
+      Cancelar
+    </button>
+  </div>
+  <canvas id="lienzo" class="oculto"></canvas>
+  <canvas id="mini" width="48" height="36" class="oculto"></canvas>
+
+<script type="module">
+// ---------------------------------------------------------------------------
+// Comunicación con Streamlit (protocolo de componentes, sin librerías)
+// ---------------------------------------------------------------------------
+function aStreamlit(type, datos) {
+  window.parent.postMessage(Object.assign({ isStreamlitMessage: true, type }, datos), "*");
+}
+function enviar(valor) {
+  valor.id = Date.now() + "-" + Math.random().toString(36).slice(2, 8);
+  aStreamlit("streamlit:setComponentValue", { value: valor, dataType: "json" });
+}
+function ajustarAlto() { aStreamlit("streamlit:setFrameHeight", { height: document.body.scrollHeight + 4 }); }
+
+// ---------------------------------------------------------------------------
+// Estado
+// ---------------------------------------------------------------------------
+const $ = (id) => document.getElementById(id);
+const video = $("video"), avance = $("avance"), anillo = $("anillo");
+const CIRC = 2 * Math.PI * 112;
+avance.style.strokeDasharray = CIRC;
+
+let cfg = null, detector = null, modo = "rostro", stream = null;
+let fase = "iniciando";          // iniciando | buscando | quieto | verificando | error | bloqueado | sin_camara
+let ancla = null, inicioQuieto = 0, ultimoIntento = null, ultimaDeteccion = 0, avisoHasta = 0;
+
+function progreso(p) { avance.style.strokeDashoffset = CIRC * (1 - Math.max(0, Math.min(1, p))); }
+function estado(texto, tipo = "", detalle = "") {
+  $("texto").textContent = texto;
+  $("estado").className = "estado " + tipo;
+  $("detalle").textContent = detalle;
+}
+progreso(0);
+
+// ---------------------------------------------------------------------------
+// Cámara y detector
+// ---------------------------------------------------------------------------
+async function encenderCamara() {
+  fase = "iniciando";
+  estado("Activando cámara…");
+  $("reintentar").classList.add("oculto");
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+  } catch (e) {
+    fase = "sin_camara";
+    estado("No se pudo acceder a la cámara", "error",
+           "Permite el acceso a la cámara en el navegador (ícono junto a la dirección) y pulsa Reintentar.");
+    $("reintentar").classList.remove("oculto");
+    ajustarAlto();
+    return;
+  }
+  video.srcObject = stream;
+  await video.play();
+  video.classList.add("activo");
+  $("silueta").classList.add("oculto");
+  if (!detector && modo === "rostro") {
+    estado("Preparando el detector de rostros…");
+    detector = await cargarDetector().catch(() => null);
+    if (!detector) modo = "movimiento";   // sin internet al CDN: se detecta solo si la imagen está quieta
+  }
+  if (fase === "iniciando") reiniciar("buscando");
+  requestAnimationFrame(bucle);
+}
+
+function apagarCamara() {
+  if (stream) stream.getTracks().forEach((t) => t.stop());
+  stream = null;
+  video.classList.remove("activo");
+  $("silueta").classList.remove("oculto");
+}
+
+async function cargarDetector() {
+  const limite = new Promise((_, no) => setTimeout(() => no(new Error("tiempo")), 15000));
+  const crear = (async () => {
+    const mp = await import(cfg.mp_bundle);
+    const archivos = await mp.FilesetResolver.forVisionTasks(cfg.mp_wasm);
+    for (const delegate of ["GPU", "CPU"]) {
+      try {
+        return await mp.FaceDetector.createFromOptions(archivos, {
+          baseOptions: { modelAssetPath: cfg.mp_modelo, delegate },
+          runningMode: "VIDEO", minDetectionConfidence: 0.6 });
+      } catch (e) { if (delegate === "CPU") throw e; }
+    }
+  })();
+  return Promise.race([crear, limite]);
+}
+
+// ---------------------------------------------------------------------------
+// Lógica de "rostro quieto durante N segundos"
+// ---------------------------------------------------------------------------
+function reiniciar(nuevaFase = "buscando") {
+  fase = nuevaFase;
+  ancla = null;
+  inicioQuieto = 0;
+  progreso(0);
+}
+
+function medirRostro() {
+  const r = detector.detectForVideo(video, performance.now());
+  const caras = r.detections || [];
+  if (caras.length === 0) return { problema: "Ubica tu rostro dentro del círculo" };
+  if (caras.length > 1) return { problema: "Debe aparecer una sola persona" };
+  const b = caras[0].boundingBox, W = video.videoWidth, H = video.videoHeight;
+  const cx = (b.originX + b.width / 2) / W, cy = (b.originY + b.height / 2) / H, ancho = b.width / W;
+  if (ancho < 0.16) return { problema: "Acércate un poco más a la cámara" };
+  if (Math.abs(cx - 0.5) > 0.22 || Math.abs(cy - 0.5) > 0.25) return { problema: "Centra tu rostro en el círculo" };
+  return { cx, cy, ancho };
+}
+
+function seMovio(m) {
+  if (!ancla) return false;
+  const desplazamiento = Math.hypot(m.cx - ancla.cx, m.cy - ancla.cy) / ancla.ancho;
+  const escala = Math.abs(m.ancho - ancla.ancho) / ancla.ancho;
+  return desplazamiento > 0.12 || escala > 0.12;
+}
+
+// Modo de respaldo: compara una miniatura en gris del centro de la imagen
+const mini = $("mini").getContext("2d", { willReadFrequently: true });
+function miniatura() {
+  const W = video.videoWidth, H = video.videoHeight, lado = Math.min(W, H) * 0.6;
+  mini.drawImage(video, (W - lado) / 2, (H - lado) / 2, lado, lado, 0, 0, 48, 36);
+  const d = mini.getImageData(0, 0, 48, 36).data, gris = new Float32Array(48 * 36);
+  for (let i = 0; i < gris.length; i++) gris[i] = (d[i * 4] + d[i * 4 + 1] + d[i * 4 + 2]) / 3;
+  return gris;
+}
+function diferencia(a, b) { let s = 0; for (let i = 0; i < a.length; i++) s += Math.abs(a[i] - b[i]); return s / a.length; }
+
+function bucle(t) {
+  if (!stream) return;
+  requestAnimationFrame(bucle);
+  if (!["buscando", "quieto"].includes(fase) || video.readyState < 2) return;
+  if (t - ultimaDeteccion < 80) return;
+  ultimaDeteccion = t;
+  const ahora = performance.now();
+
+  if (modo === "rostro") {
+    const m = medirRostro();
+    if (m.problema) {
+      if (fase === "quieto" && ancla) avisoHasta = ahora + 1200;
+      reiniciar("buscando");
+      estado(m.problema, "", ahora < avisoHasta ? "Te moviste: el conteo empezó de nuevo." : "");
+      return;
+    }
+    if (seMovio(m)) {
+      avisoHasta = ahora + 1200;
+      reiniciar("buscando");
+    }
+    if (!ancla) { ancla = m; inicioQuieto = ahora; fase = "quieto"; }
+  } else {
+    const g = miniatura();
+    if (ancla && diferencia(g, ancla) > 14) { avisoHasta = ahora + 1200; reiniciar("buscando"); }
+    if (!ancla) { ancla = g; inicioQuieto = ahora; fase = "quieto"; }
+  }
+
+  const total = (cfg.segundos || 5) * 1000, p = (ahora - inicioQuieto) / total;
+  progreso(p);
+  const faltan = Math.max(1, Math.ceil((total - (ahora - inicioQuieto)) / 1000));
+  estado(modo === "rostro" ? `Mantén el rostro quieto… ${faltan}` : `Mira al centro y no te muevas… ${faltan}`,
+         "", ahora < avisoHasta ? "Te moviste: el conteo empezó de nuevo." : "");
+  if (p >= 1) capturar();
+}
+
+function capturar() {
+  fase = "verificando";
+  const lienzo = $("lienzo");
+  lienzo.width = video.videoWidth; lienzo.height = video.videoHeight;
+  lienzo.getContext("2d").drawImage(video, 0, 0);
+  const imagen = lienzo.toDataURL("image/jpeg", 0.92).split(",")[1];
+  progreso(0.25);
+  anillo.classList.add("girando");
+  estado("Verificando tu identidad…");
+  enviar({ accion: "foto", imagen, modo });
+}
+
+// ---------------------------------------------------------------------------
+// Botones y mensajes desde Python
+// ---------------------------------------------------------------------------
+$("cancelar").onclick = () => { apagarCamara(); enviar({ accion: "cancelar" }); };
+$("reintentar").onclick = () => encenderCamara();
+
+function pintarLogos(a) {
+  const c = $("logos");
+  if (a.logo1 || a.logo2) {
+    c.innerHTML = (a.logo1 ? `<img src="${a.logo1}" alt="American English">` : "") +
+                  (a.logo1 && a.logo2 ? `<span class="sep"></span>` : "") +
+                  (a.logo2 ? `<img src="${a.logo2}" alt="Liberty English">` : "");
+  } else {
+    c.innerHTML = `<span class="texto">American English</span>`;
+  }
+}
+
+window.addEventListener("message", (ev) => {
+  if (!ev.data || ev.data.type !== "streamlit:render") return;
+  const a = ev.data.args || {};
+  const primera = cfg === null;
+  cfg = a;
+  if (primera) {
+    pintarLogos(a);
+    ultimoIntento = a.intento;
+    ajustarAlto();
+    if (a.bloqueado) { fase = "bloqueado"; estado(a.mensaje || "Demasiados intentos.", "error"); return; }
+    encenderCamara();
+    return;
+  }
+  if (a.intento !== ultimoIntento) {        // Python respondió a la última foto
+    ultimoIntento = a.intento;
+    anillo.classList.remove("girando");
+    if (a.bloqueado) {
+      apagarCamara(); progreso(0); fase = "bloqueado";
+      estado(a.mensaje || "Demasiados intentos.", "error", "Ingresa con tu usuario y contraseña.");
+      return;
+    }
+    progreso(0);
+    fase = "error";
+    estado(a.mensaje || "No te reconocimos.", "error", "Volvemos a intentarlo en un momento…");
+    setTimeout(() => { if (fase === "error") { reiniciar("buscando"); estado("Ubica tu rostro dentro del círculo"); } }, 2200);
+  }
+});
+
+aStreamlit("streamlit:componentReady", { apiVersion: 1 });
+ajustarAlto();
+</script>
+</body>
+</html>

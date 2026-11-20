@@ -1,0 +1,20 @@
+# Credenciales y datos sensibles
+.env
+.streamlit/secrets.toml
+datos/seguridad/
+# Archivos generados
+__pycache__/
+*.pyc
+modelos/
+# Cargador de escritorio (archivos generados)
+escritorio/**/bin/
+escritorio/**/obj/
+escritorio/.vs/
+build_exe/
+dist/
+datos/cargador_ajustes.json
+# Datos de la academia: la app web los lee de Supabase, no hace falta subirlos a GitHub
+entrada/
+datos/
+salidas/
+.streamlit/secrets.toml

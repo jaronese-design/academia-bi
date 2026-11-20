@@ -1,0 +1,36 @@
+# Mantiene despierta la app web en Streamlit Community Cloud.
+# La versión gratuita duerme la app tras unas 12 horas sin visitas; este flujo la abre cada 6 horas
+# con un navegador real (una simple petición HTTP no cuenta como visita).
+#
+# Configuración (una sola vez):
+#   GitHub → tu repositorio → Settings → Secrets and variables → Actions → pestaña Variables
+#   → New repository variable:  APP_URL = https://tu-app.streamlit.app
+name: Mantener la app despierta
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"   # cada 6 horas (hora UTC)
+  workflow_dispatch:          # botón «Run workflow» para probarlo a mano
+
+jobs:
+  visitar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar navegador
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Abrir la app
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+        run: python .github/scripts/visitar_app.py

@@ -1,0 +1,7 @@
+# Solo lo que necesita etl.py (el motor del Cargador de escritorio).
+# Se usa para crear etl.exe con PyInstaller sin meter Streamlit, OpenCV ni Whisper.
+beautifulsoup4>=4.12
+pandas>=2.0
+psycopg[binary]>=3.1
+python-dotenv>=1.0
+pyinstaller>=6.0

@@ -1,0 +1,69 @@
+<Window x:Class="EduData360.Cargador.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="EduData 360 · Cargador de datos"
+        Width="1240" Height="820" MinWidth="1000" MinHeight="660"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource Fondo}"
+        FontFamily="Segoe UI"
+        Loaded="Ventana_Loaded">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="250"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Menú lateral -->
+        <Border Grid.Column="0" Background="{StaticResource Marino}" Padding="16,24">
+            <DockPanel LastChildFill="False">
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="8,4,0,28">
+                    <Border Width="42" Height="42" CornerRadius="10" Background="{StaticResource Acento}">
+                        <TextBlock Text="360" FontWeight="Bold" FontSize="14" Foreground="{StaticResource Marino}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="EduData 360" FontSize="18" FontWeight="Bold" Foreground="White"/>
+                        <TextBlock Text="Cargador de datos" FontSize="13" Foreground="{StaticResource TenueMenu}"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <Button x:Name="MenuCargar" DockPanel.Dock="Top" Style="{StaticResource BotonMenu}" Click="Menu_Click" Tag="cargar">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Icono}" Text="&#xE898;" Margin="0,0,12,0"/>
+                        <TextBlock Text="Cargar mes" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+                <Button x:Name="MenuMeses" DockPanel.Dock="Top" Style="{StaticResource BotonMenu}" Click="Menu_Click" Tag="meses">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Icono}" Text="&#xE787;" Margin="0,0,12,0"/>
+                        <TextBlock Text="Gestionar meses" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+                <Button x:Name="MenuBitacora" DockPanel.Dock="Top" Style="{StaticResource BotonMenu}" Click="Menu_Click" Tag="bitacora">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Icono}" Text="&#xE8A5;" Margin="0,0,12,0"/>
+                        <TextBlock Text="Bitácora" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+                <Button x:Name="MenuConfiguracion" DockPanel.Dock="Top" Style="{StaticResource BotonMenu}" Click="Menu_Click" Tag="configuracion">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Icono}" Text="&#xE713;" Margin="0,0,12,0"/>
+                        <TextBlock Text="Configuración" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+
+                <StackPanel DockPanel.Dock="Bottom" Margin="8,16,0,0">
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse x:Name="PuntoConexion" Width="9" Height="9" Fill="#8A94A8" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="TextoConexion" Text="Comprobando Supabase…" Foreground="White"
+                                   FontSize="13" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <TextBlock x:Name="TextoUsuario" FontSize="13" Foreground="{StaticResource TenueMenu}" Margin="0,6,0,0"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Pantalla actual -->
+        <ContentControl x:Name="Contenido" Grid.Column="1" Focusable="False"/>
+    </Grid>
+</Window>

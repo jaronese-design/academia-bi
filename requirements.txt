@@ -1,0 +1,10 @@
+beautifulsoup4>=4.12
+pandas>=2.0
+psycopg[binary]>=3.1
+python-dotenv>=1.0
+streamlit>=1.67
+opencv-python-headless>=4.8   # sin ventanas: funciona en Windows y en el servidor
+numpy>=1.24
+anthropic>=0.50
+faster-whisper>=1.0
+edge-tts>=6.1

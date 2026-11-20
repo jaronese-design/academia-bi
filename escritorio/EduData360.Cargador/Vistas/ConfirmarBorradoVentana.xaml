@@ -1,0 +1,30 @@
+<Window x:Class="EduData360.Cargador.Vistas.ConfirmarBorradoVentana"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Confirmar borrado"
+        Width="520" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="White" FontFamily="Segoe UI">
+    <StackPanel Margin="28">
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+            <Border Width="42" Height="42" CornerRadius="21" Background="#FEE4E2">
+                <TextBlock Style="{StaticResource Icono}" Text="&#xE74D;" FontSize="18"
+                           Foreground="{StaticResource Peligro}" HorizontalAlignment="Center"/>
+            </Border>
+            <TextBlock x:Name="Titulo" FontSize="21" FontWeight="Bold" Foreground="{StaticResource Marino}"
+                       VerticalAlignment="Center" Margin="12,0,0,0"/>
+        </StackPanel>
+
+        <TextBlock x:Name="Explicacion" FontSize="14" TextWrapping="Wrap" LineHeight="21"
+                   Foreground="{StaticResource TextoMedio}"/>
+
+        <TextBlock x:Name="EtiquetaConfirmar" Style="{StaticResource Etiqueta}" Margin="0,18,0,6"/>
+        <TextBox x:Name="CampoConfirmar" Style="{StaticResource Campo}" TextChanged="CampoConfirmar_TextChanged"/>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">
+            <Button Style="{StaticResource BotonSecundario}" Content="Cancelar" IsCancel="True" Margin="0,0,12,0"/>
+            <Button x:Name="BotonBorrar" Style="{StaticResource BotonPeligro}" Content="Borrar mes"
+                    IsEnabled="False" Click="Borrar_Click"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

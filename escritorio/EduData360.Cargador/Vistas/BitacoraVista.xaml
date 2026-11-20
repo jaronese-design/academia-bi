@@ -1,0 +1,83 @@
+<UserControl x:Class="EduData360.Cargador.Vistas.BitacoraVista"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="48,40,48,40" MaxWidth="1000" HorizontalAlignment="Stretch">
+
+            <DockPanel Margin="0,0,0,20" LastChildFill="True">
+                <Button DockPanel.Dock="Right" VerticalAlignment="Bottom" Style="{StaticResource BotonContorno}"
+                        Content="Exportar a CSV" Click="Exportar_Click"/>
+                <StackPanel Margin="0,0,16,0">
+                    <TextBlock Style="{StaticResource Titulo}" Text="Bitácora"/>
+                    <TextBlock Style="{StaticResource Subtitulo}"
+                               Text="Registro de cada carga, recarga, borrado y restauración: quién, cuándo y con qué resultado."/>
+                </StackPanel>
+            </DockPanel>
+
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                <RadioButton Style="{StaticResource Filtro}" GroupName="Filtro" Content="Todas" Tag="todas"
+                             IsChecked="True" Checked="Filtro_Checked"/>
+                <RadioButton Style="{StaticResource Filtro}" GroupName="Filtro" Content="Cargas" Tag="cargas"
+                             Checked="Filtro_Checked"/>
+                <RadioButton Style="{StaticResource Filtro}" GroupName="Filtro" Content="Borrados y restauraciones"
+                             Tag="borrados" Checked="Filtro_Checked"/>
+                <RadioButton Style="{StaticResource Filtro}" GroupName="Filtro" Content="Errores" Tag="errores"
+                             Checked="Filtro_Checked"/>
+            </StackPanel>
+
+            <Border Style="{StaticResource Tarjeta}" Padding="0,8">
+                <StackPanel>
+                    <DataGrid x:Name="TablaBitacora" Style="{StaticResource Tabla}" PreviewMouseWheel="Tabla_PreviewMouseWheel">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="FECHA Y HORA" Binding="{Binding FechaTexto}" Width="Auto"/>
+                            <DataGridTextColumn Header="USUARIO" Binding="{Binding Usuario}" Width="Auto"/>
+                            <DataGridTextColumn Header="ACCIÓN" Binding="{Binding Accion}" Width="Auto">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="MES" Binding="{Binding MesTexto}" Width="Auto"/>
+                            <DataGridTextColumn Header="DETALLE" Binding="{Binding Detalle}" Width="*">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="TextWrapping" Value="Wrap"/>
+                                        <Setter Property="Foreground" Value="{StaticResource TextoMedio}"/>
+                                        <Setter Property="Margin" Value="0,8"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTemplateColumn Header="RESULTADO" Width="Auto">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Border x:Name="Caja" CornerRadius="999" Padding="10,4" HorizontalAlignment="Left"
+                                                Background="{StaticResource ExitoFondo}">
+                                            <TextBlock x:Name="Letra" Text="{Binding ResultadoTexto}" FontSize="12"
+                                                       FontWeight="SemiBold" Foreground="{StaticResource Exito}"/>
+                                        </Border>
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding Resultado}" Value="pendiente">
+                                                <Setter TargetName="Caja" Property="Background" Value="{StaticResource AlertaFondo}"/>
+                                                <Setter TargetName="Letra" Property="Foreground" Value="{StaticResource Alerta}"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Resultado}" Value="error">
+                                                <Setter TargetName="Caja" Property="Background" Value="{StaticResource PeligroFondo}"/>
+                                                <Setter TargetName="Letra" Property="Foreground" Value="{StaticResource Peligro}"/>
+                                            </DataTrigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <TextBlock x:Name="TextoVacio" Visibility="Collapsed" Style="{StaticResource Nota}" FontSize="14"
+                               Margin="24,16" Text="No hay registros para este filtro."/>
+                </StackPanel>
+            </Border>
+
+            <TextBlock x:Name="TextoPie" Style="{StaticResource Nota}"
+                       Text="La bitácora se guarda en datos\bitacora.csv y en la tabla bitacora_cargas de Supabase."/>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

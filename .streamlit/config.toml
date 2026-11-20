@@ -1,0 +1,15 @@
+[theme]
+primaryColor = "#f57c1f"
+backgroundColor = "#f6f7f9"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#14213d"
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+baseRadius = "10px"
+
+[theme.sidebar]
+backgroundColor = "#0f2557"
+secondaryBackgroundColor = "#1a3470"
+textColor = "#ffffff"
+
+[client]
+toolbarMode = "minimal"

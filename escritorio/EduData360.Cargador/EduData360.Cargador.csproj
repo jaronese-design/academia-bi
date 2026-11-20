@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>EduData360.Cargador</AssemblyName>
+    <RootNamespace>EduData360.Cargador</RootNamespace>
+    <Version>1.0.0</Version>
+    <Product>EduData 360 · Cargador</Product>
+    <Company>EduData 360 · Universidad Autónoma del Perú</Company>
+    <Description>Carga los reportes mensuales de Q10 a Supabase.</Description>
+  </PropertyGroup>
+
+</Project>

@@ -1,0 +1,167 @@
+<UserControl x:Class="EduData360.Cargador.Vistas.CargarVista"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="48,40,48,40" MaxWidth="1000" HorizontalAlignment="Left">
+
+            <TextBlock Style="{StaticResource Titulo}" Text="Cargar mes"/>
+            <TextBlock Style="{StaticResource Subtitulo}" Margin="0,6,0,24"
+                       Text="Sube el reporte mensual de Q10: se limpia, se valida y se guarda en Supabase."/>
+
+            <!-- 1. Carpeta -->
+            <Border Style="{StaticResource Tarjeta}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource TituloTarjeta}" Text="1. Elige la carpeta del mes" Margin="0,0,0,16"/>
+                    <TextBlock Style="{StaticResource Etiqueta}" Text="Carpeta con los reportes de Q10 (.html, .ipynb o papelitos .txt)"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="CampoCarpeta" Style="{StaticResource Campo}" IsReadOnly="True"
+                                 Background="#F9FAFC" Text="Ninguna carpeta elegida"/>
+                        <Button x:Name="BotonExaminar" Grid.Column="1" Style="{StaticResource BotonContorno}"
+                                Margin="12,0,0,0" Click="Examinar_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource Icono}" Text="&#xE8B7;" Margin="0,0,8,0"/>
+                                <TextBlock Text="Examinar…" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+
+                    <!-- Solo aparece si no se pudo saber el mes (papelitos en una carpeta sin AAAA-MM) -->
+                    <StackPanel x:Name="PanelPeriodo" Visibility="Collapsed" Margin="0,16,0,0">
+                        <TextBlock Style="{StaticResource Etiqueta}" Text="Periodo de estos reportes (AAAA-MM)"/>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBox x:Name="CampoPeriodo" Style="{StaticResource Campo}" Width="160"/>
+                            <Button x:Name="BotonDetectar" Style="{StaticResource BotonSecundario}" Margin="12,0,0,0"
+                                    Content="Revisar de nuevo" Click="DetectarPeriodo_Click"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <TextBlock x:Name="TextoDeteccion" FontSize="14" Foreground="{StaticResource TextoMedio}"
+                               TextWrapping="Wrap" Margin="0,16,0,0"/>
+                    <TextBlock x:Name="TextoReemplazo" Visibility="Collapsed" FontSize="13" TextWrapping="Wrap"
+                               Foreground="{StaticResource Alerta}" Margin="0,6,0,0"
+                               Text="Este mes ya está cargado: se reemplazará y la versión anterior irá a la papelera."/>
+                    <TextBlock x:Name="TextoError" Visibility="Collapsed" FontSize="13" TextWrapping="Wrap"
+                               Foreground="{StaticResource Peligro}" Margin="0,6,0,0"/>
+
+                    <DockPanel Margin="0,20,0,0" LastChildFill="False">
+                        <TextBlock x:Name="TextoModo" DockPanel.Dock="Left" Visibility="Collapsed" VerticalAlignment="Center"
+                                   Style="{StaticResource Nota}" Foreground="{StaticResource Alerta}"
+                                   Text="Modo sin internet: se guardará solo en el historial local."/>
+                        <Button x:Name="BotonCargar" DockPanel.Dock="Right" Style="{StaticResource BotonPrimario}"
+                                MinHeight="46" Padding="26,0" FontSize="15" IsEnabled="False" Click="Cargar_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource Icono}" Text="&#xE898;" Margin="0,0,10,0"/>
+                                <TextBlock Text="Cargar a Supabase" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- 2. Progreso -->
+            <Border x:Name="TarjetaProgreso" Style="{StaticResource Tarjeta}" Visibility="Collapsed">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,16">
+                        <TextBlock Style="{StaticResource TituloTarjeta}" Text="2. Progreso" VerticalAlignment="Center"/>
+                        <Border x:Name="PastillaEstado" Style="{StaticResource Pastilla}" HorizontalAlignment="Right"
+                                Background="{StaticResource Fondo}">
+                            <TextBlock x:Name="TextoEstado" FontSize="13" FontWeight="SemiBold" Text="En proceso"
+                                       Foreground="{StaticResource Primario}"/>
+                        </Border>
+                    </DockPanel>
+                    <ProgressBar x:Name="Barra" Height="8" Minimum="0" Maximum="100" Value="0" BorderThickness="0"
+                                 Background="{StaticResource Borde}" Foreground="{StaticResource Exito}"/>
+                    <UniformGrid Columns="4" Margin="0,20,0,0">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,12,0">
+                            <Border x:Name="Circulo1" Width="30" Height="30" CornerRadius="15" VerticalAlignment="Top">
+                                <TextBlock x:Name="Icono1" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="13" FontWeight="Bold"/>
+                            </Border>
+                            <StackPanel Margin="10,0,0,0" Width="150">
+                                <TextBlock Text="Extraer" FontWeight="SemiBold" FontSize="14"/>
+                                <TextBlock Style="{StaticResource Nota}" Text="Lee los reportes de Q10"/>
+                            </StackPanel>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,12,0">
+                            <Border x:Name="Circulo2" Width="30" Height="30" CornerRadius="15" VerticalAlignment="Top">
+                                <TextBlock x:Name="Icono2" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="13" FontWeight="Bold"/>
+                            </Border>
+                            <StackPanel Margin="10,0,0,0" Width="150">
+                                <TextBlock Text="Limpiar" FontWeight="SemiBold" FontSize="14"/>
+                                <TextBlock Style="{StaticResource Nota}" Text="Estandariza docentes, aulas y horarios"/>
+                            </StackPanel>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,12,0">
+                            <Border x:Name="Circulo3" Width="30" Height="30" CornerRadius="15" VerticalAlignment="Top">
+                                <TextBlock x:Name="Icono3" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="13" FontWeight="Bold"/>
+                            </Border>
+                            <StackPanel Margin="10,0,0,0" Width="150">
+                                <TextBlock Text="Validar" FontWeight="SemiBold" FontSize="14"/>
+                                <TextBlock Style="{StaticResource Nota}" Text="Marca registros incompletos"/>
+                            </StackPanel>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <Border x:Name="Circulo4" Width="30" Height="30" CornerRadius="15" VerticalAlignment="Top">
+                                <TextBlock x:Name="Icono4" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="13" FontWeight="Bold"/>
+                            </Border>
+                            <StackPanel Margin="10,0,0,0" Width="150">
+                                <TextBlock Text="Subir" FontWeight="SemiBold" FontSize="14"/>
+                                <TextBlock Style="{StaticResource Nota}" Text="Guarda en Supabase (modelo en estrella)"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </UniformGrid>
+                    <TextBlock x:Name="TextoPaso" Style="{StaticResource Nota}" Margin="0,16,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <!-- 3. Resultado -->
+            <Border x:Name="TarjetaResultado" Style="{StaticResource Tarjeta}" Visibility="Collapsed">
+                <StackPanel>
+                    <TextBlock x:Name="TituloResultado" Style="{StaticResource TituloTarjeta}" Text="3. Resultado" Margin="0,0,0,16"/>
+                    <UniformGrid Columns="4">
+                        <Border Background="{StaticResource Fondo}" CornerRadius="10" Padding="16" Margin="0,0,12,0">
+                            <StackPanel>
+                                <TextBlock x:Name="ValorCursos" FontSize="28" FontWeight="Bold" Foreground="{StaticResource Marino}"/>
+                                <TextBlock Style="{StaticResource Nota}" FontSize="14" Text="cursos cargados"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Background="{StaticResource Fondo}" CornerRadius="10" Padding="16" Margin="0,0,12,0">
+                            <StackPanel>
+                                <TextBlock x:Name="ValorAlumnos" FontSize="28" FontWeight="Bold" Foreground="{StaticResource Marino}"/>
+                                <TextBlock Style="{StaticResource Nota}" FontSize="14" Text="alumnos"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Background="{StaticResource Fondo}" CornerRadius="10" Padding="16" Margin="0,0,12,0">
+                            <StackPanel>
+                                <TextBlock x:Name="ValorCalidad" FontSize="28" FontWeight="Bold" Foreground="{StaticResource Marino}"/>
+                                <TextBlock Style="{StaticResource Nota}" FontSize="14" Text="calidad de los registros"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Background="{StaticResource AlertaFondo}" CornerRadius="10" Padding="16">
+                            <StackPanel>
+                                <TextBlock x:Name="ValorBajo" FontSize="28" FontWeight="Bold" Foreground="{StaticResource Alerta}"/>
+                                <TextBlock x:Name="EtiquetaBajo" Style="{StaticResource Nota}" FontSize="14" Foreground="#6B3A12"
+                                           Text="grupos bajo el 50 % del cupo"/>
+                            </StackPanel>
+                        </Border>
+                    </UniformGrid>
+
+                    <Border x:Name="CajaNube" CornerRadius="10" Padding="14,10" Margin="0,16,0,0">
+                        <TextBlock x:Name="TextoNube" FontSize="14" TextWrapping="Wrap"/>
+                    </Border>
+
+                    <WrapPanel Margin="0,16,0,0">
+                        <Button x:Name="BotonObservaciones" Style="{StaticResource BotonSecundario}" Margin="0,0,12,0"
+                                Content="Ver registros con observaciones" Click="VerObservaciones_Click"/>
+                        <Button Style="{StaticResource BotonSecundario}" Content="Abrir distribución de aulas"
+                                Click="AbrirAulas_Click"/>
+                    </WrapPanel>
+                    <TextBlock x:Name="TextoNotaResultado" Style="{StaticResource Nota}" Margin="0,16,0,0"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
